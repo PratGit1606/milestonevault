@@ -85,6 +85,25 @@ describe("CampaignFactory", function () {
     const Factory = await ethers.getContractFactory("CampaignFactory");
     await expect(Factory.deploy(ethers.ZeroAddress)).to.be.revertedWithCustomError(Factory, "ZeroToken");
   });
+
+  it("rejects a zero token when deploying a campaign directly", async function () {
+    const [, creator] = await ethers.getSigners();
+    const Campaign = await ethers.getContractFactory("Campaign");
+    const now = await time.latest();
+    const fundingDeadline = now + DAY;
+    await expect(Campaign.deploy(
+      ethers.ZeroAddress,
+      creator.address,
+      tokens(1),
+      fundingDeadline,
+      [[10000, fundingDeadline + DAY]],
+    )).to.be.revertedWithCustomError(Campaign, "ZeroAddress");
+  });
+
+  it("rejects out-of-range milestone reads", async function () {
+    const { campaign } = await loadFixture(createCampaignFixture);
+    await expect(campaign.getMilestone(3)).to.be.revertedWithCustomError(campaign, "BadIndex").withArgs(3);
+  });
 });
 
 describe("Funding", function () {
@@ -231,6 +250,18 @@ describe("Payouts and rejection", function () {
     await time.increaseTo(milestones[0][1] + 1);
     await expect(campaign.cancelIfOverdue()).to.emit(campaign, "CampaignCancelled").withArgs("milestone overdue");
     expect(await campaign.status()).to.equal(2);
+  });
+
+  it("rejects milestone submission after its due date", async function () {
+    const { campaign, creator, milestones } = await loadFixture(fundedCampaignFixture);
+    await time.increaseTo(milestones[0][1] + 1);
+    await expect(campaign.connect(creator).submitMilestone("late-cid"))
+      .to.be.revertedWithCustomError(campaign, "MilestoneOverdue");
+  });
+
+  it("rejects overdue cancellation before the due date", async function () {
+    const { campaign } = await loadFixture(fundedCampaignFixture);
+    await expect(campaign.cancelIfOverdue()).to.be.revertedWithCustomError(campaign, "NotOverdue");
   });
 
   it("will not cancel while a vote is open", async function () {

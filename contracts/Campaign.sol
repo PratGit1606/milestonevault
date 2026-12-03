@@ -76,7 +76,7 @@ contract Campaign is ICampaign, ReentrancyGuard {
         if (fundingDeadline_ <= block.timestamp) revert DeadlineInPast();
         if (milestones_.length == 0) revert NoMilestones();
 
-        uint256 shareSum;
+        uint256 shareSum = 0;
         uint64 previousDue = fundingDeadline_;
         for (uint256 i = 0; i < milestones_.length; i++) {
             if (milestones_[i].dueDate <= previousDue) revert BadDueDateOrder(i);
@@ -205,6 +205,7 @@ contract Campaign is ICampaign, ReentrancyGuard {
             m.status = MilestoneStatus.Approved;
 
             bool isLast = index == _milestones.length - 1;
+            // The final tranche receives totalRaised minus totalReleased so earlier division rounding cannot leave dust in escrow.
             uint256 amount = isLast
                 ? totalRaised - totalReleased
                 : (totalRaised * m.shareBps) / BPS_DENOMINATOR;
