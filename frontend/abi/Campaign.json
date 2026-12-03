@@ -44,6 +44,124 @@
   },
   {
     "inputs": [],
+    "name": "AlreadyRefunded",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "AlreadyVoted",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "AmountIsZero",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "BadDueDateOrder",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "index",
+        "type": "uint256"
+      }
+    ],
+    "name": "BadIndex",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "CannotSubmitNow",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "DeadlineInPast",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "EmptyEvidence",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "FundingClosed",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "FundingStillOpen",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "GoalIsZero",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "uint256",
+        "name": "total",
+        "type": "uint256"
+      }
+    ],
+    "name": "InvalidShareTotal",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "MilestoneOverdue",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NoAttemptsLeft",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NoMilestones",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NoOpenVote",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotABacker",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotCreator",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NotOverdue",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "NothingToRefund",
+    "type": "error"
+  },
+  {
+    "inputs": [],
     "name": "ReentrancyGuardReentrantCall",
     "type": "error"
   },
@@ -56,6 +174,42 @@
       }
     ],
     "name": "SafeERC20FailedOperation",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "VoteInProgress",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "VotingClosed",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "VotingStillOpen",
+    "type": "error"
+  },
+  {
+    "inputs": [
+      {
+        "internalType": "enum ICampaign.Status",
+        "name": "expected",
+        "type": "uint8"
+      },
+      {
+        "internalType": "enum ICampaign.Status",
+        "name": "actual",
+        "type": "uint8"
+      }
+    ],
+    "name": "WrongStatus",
+    "type": "error"
+  },
+  {
+    "inputs": [],
+    "name": "ZeroAddress",
     "type": "error"
   },
   {

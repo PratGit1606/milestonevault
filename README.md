@@ -78,7 +78,7 @@ Security choices carried over from the proposal:
 
 ### Interface summary
 
-Full signatures, types, and events are in `contracts/interfaces/`.
+Full signatures, types, events, and custom errors are in `contracts/interfaces/`.
 
 | Function | Who | When |
 | --- | --- | --- |

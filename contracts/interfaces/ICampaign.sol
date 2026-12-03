@@ -47,6 +47,34 @@ interface ICampaign {
     event CampaignCompleted();
     event Refunded(address indexed backer, uint256 amount);
 
+    // custom errors instead of revert strings. they cost less gas since the strings
+    // arent stored in the bytecode, and the frontend can decode them using the abi
+    error NotCreator();
+    error WrongStatus(Status expected, Status actual);
+    error ZeroAddress();
+    error GoalIsZero();
+    error DeadlineInPast();
+    error NoMilestones();
+    error BadDueDateOrder(uint256 index);
+    error InvalidShareTotal(uint256 total);
+    error FundingClosed();
+    error AmountIsZero();
+    error FundingStillOpen();
+    error NoOpenVote();
+    error VotingClosed();
+    error VotingStillOpen();
+    error AlreadyVoted();
+    error NotABacker();
+    error CannotSubmitNow();
+    error NoAttemptsLeft();
+    error MilestoneOverdue();
+    error EmptyEvidence();
+    error NotOverdue();
+    error VoteInProgress();
+    error AlreadyRefunded();
+    error NothingToRefund();
+    error BadIndex(uint256 index);
+
     /// @notice Backer locks tokens in escrow. Only during Funding, before the deadline.
     function contribute(uint256 amount) external;
 
