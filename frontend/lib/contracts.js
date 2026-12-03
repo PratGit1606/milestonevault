@@ -1,4 +1,4 @@
-import { Contract, formatUnits, parseUnits } from "ethers";
+import { Contract, Interface, formatUnits, parseUnits } from "ethers";
 import CampaignAbi from "../abi/Campaign.json";
 import FactoryAbi from "../abi/CampaignFactory.json";
 import UsdcAbi from "../abi/MockUSDC.json";
@@ -27,10 +27,28 @@ export function usdcContract(runner) {
   return new Contract(USDC_ADDRESS, UsdcAbi, runner);
 }
 
+// all the custom errors from both contracts. the factory abi doesnt have Campaign's errors
+// but createCampaign can still revert with them (from the Campaign constructor)
+const errorInterface = new Interface([...CampaignAbi, ...FactoryAbi].filter((item) => item.type === "error"));
+
+function customErrorName(error) {
+  if (error?.revert?.name) return error.revert.name;
+  if (typeof error?.data !== "string" || error.data.length < 10) return null;
+  try {
+    return errorInterface.parseError(error.data)?.name || null;
+  } catch {
+    return null;
+  }
+}
+
 export function friendlyError(error) {
+  // turn the error name into a message, e.g. NotABacker -> "Not a backer"
+  const name = customErrorName(error);
+  if (name) {
+    const words = name.replace(/([A-Z])/g, " $1").trim().toLowerCase();
+    return words.charAt(0).toUpperCase() + words.slice(1);
+  }
   const raw = error?.reason || error?.shortMessage || error?.info?.error?.message || error?.message || "Transaction failed";
-  const match = raw.match(/Campaign: ([^"']+)/) || raw.match(/Factory: ([^"']+)/);
-  if (match) return match[1].replace(/^./, (letter) => letter.toUpperCase());
   if (raw.includes("user rejected")) return "Transaction rejected in MetaMask";
   if (raw.includes("insufficient funds")) return "Not enough ETH for gas";
   return raw.replace("execution reverted: ", "").slice(0, 180);

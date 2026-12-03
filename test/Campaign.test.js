@@ -58,30 +58,32 @@ describe("CampaignFactory", function () {
     const address = await factory.campaignAt(0);
     expect(await factory.campaignCount()).to.equal(1);
     expect(await factory.campaignsByCreator(creator.address)).to.deep.equal([address]);
-    await expect(factory.campaignAt(1)).to.be.revertedWith("Factory: bad index");
+    await expect(factory.campaignAt(1)).to.be.revertedWithCustomError(factory, "BadIndex").withArgs(1);
   });
 
   it("validates goal, deadline, due dates, and milestone shares", async function () {
     const { factory, creator } = await loadFixture(deployFixture);
+    // these errors come from the Campaign constructor, so we need Campaign's abi to match them
+    const Campaign = await ethers.getContractFactory("Campaign");
     const now = await time.latest();
     const deadline = now + DAY;
     await expect(factory.connect(creator).createCampaign(0, deadline, [[10000, deadline + DAY]]))
-      .to.be.revertedWith("Campaign: goal is zero");
+      .to.be.revertedWithCustomError(Campaign, "GoalIsZero");
     await expect(factory.connect(creator).createCampaign(1, now, [[10000, now + DAY]]))
-      .to.be.revertedWith("Campaign: deadline in past");
+      .to.be.revertedWithCustomError(Campaign, "DeadlineInPast");
     await expect(factory.connect(creator).createCampaign(1, deadline, []))
-      .to.be.revertedWith("Campaign: no milestones");
+      .to.be.revertedWithCustomError(Campaign, "NoMilestones");
     await expect(factory.connect(creator).createCampaign(1, deadline, [[10000, deadline]]))
-      .to.be.revertedWith("Campaign: bad due date order");
+      .to.be.revertedWithCustomError(Campaign, "BadDueDateOrder").withArgs(0);
     await expect(factory.connect(creator).createCampaign(1, deadline, [[5000, deadline + 2 * DAY], [5000, deadline + DAY]]))
-      .to.be.revertedWith("Campaign: bad due date order");
+      .to.be.revertedWithCustomError(Campaign, "BadDueDateOrder").withArgs(1);
     await expect(factory.connect(creator).createCampaign(1, deadline, [[9000, deadline + DAY]]))
-      .to.be.revertedWith("Campaign: shares must sum to 10000");
+      .to.be.revertedWithCustomError(Campaign, "InvalidShareTotal").withArgs(9000);
   });
 
   it("rejects a zero token factory", async function () {
     const Factory = await ethers.getContractFactory("CampaignFactory");
-    await expect(Factory.deploy(ethers.ZeroAddress)).to.be.revertedWith("Factory: zero token");
+    await expect(Factory.deploy(ethers.ZeroAddress)).to.be.revertedWithCustomError(Factory, "ZeroToken");
   });
 });
 
@@ -94,7 +96,7 @@ describe("Funding", function () {
       .to.emit(campaign, "Contributed").withArgs(backer1.address, tokens(50), tokens(50));
     expect(await campaign.contributionOf(backer1.address)).to.equal(tokens(50));
     expect(await usdc.balanceOf(address)).to.equal(tokens(50));
-    await expect(campaign.connect(backer1).contribute(0)).to.be.revertedWith("Campaign: amount is zero");
+    await expect(campaign.connect(backer1).contribute(0)).to.be.revertedWithCustomError(campaign, "AmountIsZero");
   });
 
   it("closes funding at the deadline", async function () {
@@ -102,13 +104,14 @@ describe("Funding", function () {
     await usdc.mint(backer1.address, tokens(1));
     await usdc.connect(backer1).approve(address, tokens(1));
     await time.increaseTo(fundingDeadline);
-    await expect(campaign.connect(backer1).contribute(tokens(1))).to.be.revertedWith("Campaign: funding closed");
+    await expect(campaign.connect(backer1).contribute(tokens(1))).to.be.revertedWithCustomError(campaign, "FundingClosed");
   });
 
   it("activates when the goal is met", async function () {
     const { campaign } = await loadFixture(fundedCampaignFixture);
     expect(await campaign.status()).to.equal(1);
-    await expect(campaign.finalizeFunding()).to.be.revertedWith("Campaign: wrong status");
+    // WrongStatus(expected, actual): expected Funding (0) but it's Active (1)
+    await expect(campaign.finalizeFunding()).to.be.revertedWithCustomError(campaign, "WrongStatus").withArgs(0, 1);
   });
 
   it("cancels when the goal is missed", async function () {
@@ -116,7 +119,7 @@ describe("Funding", function () {
     await usdc.mint(backer1.address, tokens(10));
     await usdc.connect(backer1).approve(address, tokens(10));
     await campaign.connect(backer1).contribute(tokens(10));
-    await expect(campaign.finalizeFunding()).to.be.revertedWith("Campaign: funding still open");
+    await expect(campaign.finalizeFunding()).to.be.revertedWithCustomError(campaign, "FundingStillOpen");
     await time.increaseTo(fundingDeadline);
     await expect(campaign.finalizeFunding()).to.emit(campaign, "FundingFinalized").withArgs(false, tokens(10));
     expect(await campaign.status()).to.equal(2);
@@ -133,8 +136,8 @@ describe("Voting", function () {
     expect(await campaign.yesWeight()).to.equal(funding[0]);
     expect(await campaign.noWeight()).to.equal(funding[1]);
     expect(await campaign.hasVoted(backer1.address)).to.equal(true);
-    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWith("Campaign: already voted");
-    await expect(campaign.connect(outsider).vote(true)).to.be.revertedWith("Campaign: not a backer");
+    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWithCustomError(campaign, "AlreadyVoted");
+    await expect(campaign.connect(outsider).vote(true)).to.be.revertedWithCustomError(campaign, "NotABacker");
   });
 
   it("requires quorum", async function () {
@@ -157,20 +160,20 @@ describe("Voting", function () {
 
   it("enforces the voting window", async function () {
     const { campaign, creator, backer1 } = await loadFixture(fundedCampaignFixture);
-    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWith("Campaign: no open vote");
+    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWithCustomError(campaign, "NoOpenVote");
     await campaign.connect(creator).submitMilestone("cid");
-    await expect(campaign.finalizeVote()).to.be.revertedWith("Campaign: voting still open");
+    await expect(campaign.finalizeVote()).to.be.revertedWithCustomError(campaign, "VotingStillOpen");
     const votingEnds = await campaign.votingEnds();
     await time.increaseTo(votingEnds);
-    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWith("Campaign: voting closed");
+    await expect(campaign.connect(backer1).vote(true)).to.be.revertedWithCustomError(campaign, "VotingClosed");
   });
 
   it("limits submission to the creator with nonempty evidence", async function () {
     const { campaign, creator, outsider } = await loadFixture(fundedCampaignFixture);
-    await expect(campaign.connect(outsider).submitMilestone("cid")).to.be.revertedWith("Campaign: not creator");
-    await expect(campaign.connect(creator).submitMilestone("")).to.be.revertedWith("Campaign: empty evidence");
+    await expect(campaign.connect(outsider).submitMilestone("cid")).to.be.revertedWithCustomError(campaign, "NotCreator");
+    await expect(campaign.connect(creator).submitMilestone("")).to.be.revertedWithCustomError(campaign, "EmptyEvidence");
     await campaign.connect(creator).submitMilestone("cid");
-    await expect(campaign.connect(creator).submitMilestone("again")).to.be.revertedWith("Campaign: cannot submit now");
+    await expect(campaign.connect(creator).submitMilestone("again")).to.be.revertedWithCustomError(campaign, "CannotSubmitNow");
   });
 });
 
@@ -196,7 +199,7 @@ describe("Payouts and rejection", function () {
     for (let i = 0; i < 3; i++) {
       await campaign.connect(creator).submitMilestone(`cid-${i}`);
       await campaign.connect(backer1).vote(true);
-      await expect(campaign.finalizeVote()).to.be.revertedWith("Campaign: voting still open");
+      await expect(campaign.finalizeVote()).to.be.revertedWithCustomError(campaign, "VotingStillOpen");
       await time.increase(VOTING_PERIOD);
       await expect(campaign.finalizeVote()).to.emit(campaign, "MilestoneApproved").withArgs(i, expected[i]);
     }
@@ -219,7 +222,8 @@ describe("Payouts and rejection", function () {
     await time.increaseTo(await campaign.votingEnds());
     await expect(campaign.finalizeVote()).to.emit(campaign, "CampaignCancelled").withArgs("milestone rejected twice");
     expect(await campaign.status()).to.equal(2);
-    await expect(campaign.connect(creator).submitMilestone("third")).to.be.revertedWith("Campaign: wrong status");
+    await expect(campaign.connect(creator).submitMilestone("third"))
+      .to.be.revertedWithCustomError(campaign, "WrongStatus").withArgs(1, 2);
   });
 
   it("cancels an overdue pending milestone", async function () {
@@ -233,7 +237,7 @@ describe("Payouts and rejection", function () {
     const { campaign, creator, milestones } = await loadFixture(fundedCampaignFixture);
     await campaign.connect(creator).submitMilestone("cid");
     await time.increaseTo(milestones[0][1] + 1);
-    await expect(campaign.cancelIfOverdue()).to.be.revertedWith("Campaign: vote in progress");
+    await expect(campaign.cancelIfOverdue()).to.be.revertedWithCustomError(campaign, "VoteInProgress");
   });
 
   it("cancels when a rejected vote finishes after its due date", async function () {
@@ -249,7 +253,8 @@ describe("Payouts and rejection", function () {
 describe("Refunds", function () {
   it("pays pro-rata refunds after a partial release and blocks double claims", async function () {
     const { campaign, creator, backer1, backer2, backer3, usdc, funding } = await loadFixture(fundedCampaignFixture);
-    await expect(campaign.connect(backer1).claimRefund()).to.be.revertedWith("Campaign: wrong status");
+    await expect(campaign.connect(backer1).claimRefund())
+      .to.be.revertedWithCustomError(campaign, "WrongStatus").withArgs(2, 1);
 
     await campaign.connect(creator).submitMilestone("approved");
     await campaign.connect(backer1).vote(true);
@@ -269,14 +274,14 @@ describe("Refunds", function () {
       await expect(() => campaign.connect(recipients[i]).claimRefund())
         .to.changeTokenBalance(usdc, recipients[i], expected);
     }
-    await expect(campaign.connect(backer1).claimRefund()).to.be.revertedWith("Campaign: already refunded");
+    await expect(campaign.connect(backer1).claimRefund()).to.be.revertedWithCustomError(campaign, "AlreadyRefunded");
   });
 
   it("blocks refund claims by non-backers", async function () {
     const { campaign, outsider } = await loadFixture(fundedCampaignFixture);
     await time.increaseTo((await campaign.getMilestone(0)).dueDate + 1n);
     await campaign.cancelIfOverdue();
-    await expect(campaign.connect(outsider).claimRefund()).to.be.revertedWith("Campaign: nothing to refund");
+    await expect(campaign.connect(outsider).claimRefund()).to.be.revertedWithCustomError(campaign, "NothingToRefund");
   });
 });
 

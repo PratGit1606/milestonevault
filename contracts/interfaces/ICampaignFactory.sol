@@ -17,6 +17,9 @@ interface ICampaignFactory {
         uint256 milestoneCount
     );
 
+    error ZeroToken();
+    error BadIndex(uint256 index);
+
     /// @notice Deploys a new Campaign with the caller as creator. Milestone shares must sum to 10000.
     function createCampaign(
         uint256 goal,

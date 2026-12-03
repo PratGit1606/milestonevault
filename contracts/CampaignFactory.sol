@@ -18,7 +18,7 @@ contract CampaignFactory is ICampaignFactory {
     mapping(address => address[]) private _byCreator;
 
     constructor(address token_) {
-        require(token_ != address(0), "Factory: zero token");
+        if (token_ == address(0)) revert ZeroToken();
         token = token_;
     }
 
@@ -28,6 +28,10 @@ contract CampaignFactory is ICampaignFactory {
         uint64 fundingDeadline,
         ICampaign.MilestoneInput[] calldata milestones
     ) external override returns (address campaign) {
+        // we deploy a new Campaign contract for every project instead of keeping all the
+        // projects in one big contract. each one only holds its own backers money, so a bug
+        // or exploit in one campaign cant drain the others, and the code doesnt need campaign
+        // ids everywhere. downside is it costs more gas to create a campaign
         Campaign c = new Campaign(token, msg.sender, goal, fundingDeadline, milestones);
         campaign = address(c);
 
@@ -44,7 +48,7 @@ contract CampaignFactory is ICampaignFactory {
 
     /// @notice Returns the campaign address at a registry index.
     function campaignAt(uint256 index) external view override returns (address) {
-        require(index < _campaigns.length, "Factory: bad index");
+        if (index >= _campaigns.length) revert BadIndex(index);
         return _campaigns[index];
     }
 
