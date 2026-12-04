@@ -219,7 +219,7 @@ Stretch goals if time allows: creator reputation scores, quadratic voting, and a
 - Campaign titles and descriptions are not stored on-chain, so the MVP lists campaigns by address.
 - Pinata/IPFS upload is optional. The creator can enter an existing IPFS CID.
 - Event history scans from block zero, which is suitable for the local demo but should be indexed for production.
-- Slither was run during review of PR #1 with no high or critical findings. It reported one medium finding on the intentionally malicious `ReentrantToken` test mock. The `shareSum` uninitialized-local warning was fixed.
+- Slither 0.11.6 reported 1 medium, 8 low, and 18 informational findings, with no high or critical findings. The medium finding is on the intentionally malicious `ReentrantToken` test mock. The low findings include seven timestamp comparisons in `Campaign` and a missing zero-address check in that test mock. The informational findings include assembly usage in OpenZeppelin and compiler pragma reports. The earlier `shareSum` uninitialized-local warning did not appear in this run.
 - Votes cannot be changed after casting.
 - A milestone share of 0% is allowed.
 - The contracts are a course project and have not been audited. Do not use them with real funds.
