@@ -1,0 +1,20 @@
+{
+  "network": "sepolia",
+  "chainId": 11155111,
+  "deployer": "0xff76e9B6d3a26C47D0869C9B94a755D32fFb1045",
+  "sourceCommit": "b84c5b8afbe92f591cbae1e5a329fd78cae1778a",
+  "contracts": {
+    "MockUSDC": {
+      "address": "0xFdA89a9aB6541953bc36c973860df083C59EAD0f",
+      "transactionHash": "0x5757f16d15ea7452a4977549c5b182e33149867a6a2d8ab4caddc4f89029edc5",
+      "blockNumber": 12265876,
+      "deployedAt": "2026-12-03T23:07:24Z"
+    },
+    "CampaignFactory": {
+      "address": "0x6D31d4233118C9C904BE6fa2B0898a69F7733B73",
+      "transactionHash": "0xc4890e8dbc48a32fe1e4b44ddba42954956e18c031c9128ea2b02cf01508a2a8",
+      "blockNumber": 12265877,
+      "deployedAt": "2026-12-03T23:07:36Z"
+    }
+  }
+}
