@@ -54,7 +54,7 @@ export default function Header() {
         )}
       </div>
       {chainId !== null && chainId !== EXPECTED_CHAIN_ID && <div className="notice" role="alert">Wrong network. <button className="secondary small" onClick={switchNetwork}>Switch network</button></div>}
-      {EXPECTED_CHAIN_ID === 11155111 && <p className="muted mono">Campaign: <a href={`https://sepolia.etherscan.io/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">{shortAddress(FACTORY_ADDRESS)}</a> · Token: <a href={`https://sepolia.etherscan.io/address/${USDC_ADDRESS}`} target="_blank" rel="noreferrer">{shortAddress(USDC_ADDRESS)}</a></p>}
+      {EXPECTED_CHAIN_ID === 11155111 && <p className="muted mono">Factory: <a href={`https://sepolia.etherscan.io/address/${FACTORY_ADDRESS}`} target="_blank" rel="noreferrer">{shortAddress(FACTORY_ADDRESS)}</a> · Token: <a href={`https://sepolia.etherscan.io/address/${USDC_ADDRESS}`} target="_blank" rel="noreferrer">{shortAddress(USDC_ADDRESS)}</a></p>}
     </header>
   );
 }
