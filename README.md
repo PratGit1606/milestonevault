@@ -226,7 +226,7 @@ Stretch goals if time allows: creator reputation scores, quadratic voting, and a
 
 ## Team and contributions
 
-The Git history (`git shortlog -sn --all`) lists: PratGit1606 (4 commits), Harshith Dharbi (2), Pratham Hegde (2), Sachin Kothandaraman (1), and unknown (1). These are commit counts, not a measure of total work.
+Contributors are listed by `git shortlog -sn --all`: PratGit1606, Harshith Dharbi, Pratham Hegde, Sachin Kothandaraman, and Kamalesh Reddi Arugunta (commits under "unknown"). Commit counts are not a measure of total work.
 
 ## References
 
