@@ -39,7 +39,7 @@ export default function CampaignPage() {
   const [busy, setBusy] = useState(false);
   const [now, setNow] = useState(Math.floor(Date.now() / 1000));
 
-  const load = useCallback(async () => {
+  const load = useCallback(async (minTime = 0) => {
     if (!provider || !address) return;
     try {
       const campaign = campaignContract(address, provider);
@@ -74,7 +74,8 @@ export default function CampaignPage() {
       const userContribution = account ? await campaign.contributionOf(account) : 0n;
       const userVoted = account ? await campaign.hasVoted(account) : false;
       const block = await provider.getBlock("latest");
-      setNow(block.timestamp);
+      // A wallet can return a cached block right after a time skip.
+      setNow(Math.max(block.timestamp, minTime));
       setData({
         creator,
         status: Number(status),
