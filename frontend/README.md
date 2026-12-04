@@ -1,32 +1,19 @@
 # Frontend
 
-Small Next.js App Router client for the local MilestoneVault demo. It uses ethers v6 and MetaMask with no UI library.
+Small Next.js App Router client for MilestoneVault. It uses ethers v6 and MetaMask.
 
-## Run locally
+## Local Hardhat setup
 
 From the repository root:
 
 ```bash
-npm install
+npm ci
 npx hardhat compile
 npm run abi
-npm run node
+npx hardhat node
 ```
 
-In a second terminal:
-
-```bash
-npm run deploy:local
-```
-
-That command writes `frontend/.env.local` with:
-
-```text
-NEXT_PUBLIC_USDC_ADDRESS=<deployed token>
-NEXT_PUBLIC_FACTORY_ADDRESS=<deployed factory>
-```
-
-In a third terminal:
+In another terminal, run `npm run deploy:local`. It writes local contract addresses to `frontend/.env.local`. Then start the app:
 
 ```bash
 cd frontend
@@ -34,17 +21,18 @@ npm install
 npm run dev
 ```
 
-Open `http://localhost:3000`.
+Open `http://localhost:3000`. Add Hardhat Local in MetaMask with RPC `http://127.0.0.1:8545`, chain ID `31337`, and currency `ETH`. Import an account printed by the local node.
 
-## MetaMask
+## Sepolia setup
 
-Add a network with:
+Copy `.env.example` to `.env.local`, uncomment the Sepolia address lines, and run:
 
-- Network name: Hardhat Local
-- RPC URL: `http://127.0.0.1:8545`
-- Chain ID: `31337`
-- Currency symbol: ETH
+```bash
+cd frontend
+npm install
+npm run dev
+```
 
-Import one of the test private keys printed by the Hardhat node. Never use those accounts or keys on a public network.
+Use Sepolia in MetaMask (chain ID `11155111`), get Sepolia ETH from a faucet, then click **Get test mUSDC**. The token faucet is public. The 3-day voting window runs in real time on Sepolia. The dev panel for skipping time appears only on local chain. The app links the deployed campaign factory, token, and campaign addresses to Sepolia Etherscan.
 
-The local-only dev panel can skip one day, three days, or directly to the funding deadline. Pinata is optional. Enter any CID string when submitting milestone evidence.
+The local address placeholders and Sepolia values are in `.env.example`. Pinata uploads are optional. A creator can enter an IPFS CID when submitting evidence.

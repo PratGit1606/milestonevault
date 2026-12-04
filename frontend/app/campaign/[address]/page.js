@@ -191,7 +191,7 @@ export default function CampaignPage() {
   }
 
   if (!data) {
-    return <div className="loading">Loading campaign from the local chain...</div>;
+    return <div className="loading">Loading campaign...</div>;
   }
 
   const isCreator = account && account.toLowerCase() === data.creator.toLowerCase();
@@ -208,7 +208,7 @@ export default function CampaignPage() {
         <div>
           <div className="title-line">
             <span className={`status status-${data.status}`}>{STATUS[data.status]}</span>
-            <span className="mono">{address}</span>
+            {Number(process.env.NEXT_PUBLIC_CHAIN_ID || 31337) === 11155111 ? <a className="mono" href={`https://sepolia.etherscan.io/address/${address}`} target="_blank" rel="noreferrer">{address}</a> : <span className="mono">{address}</span>}
           </div>
           <h1>{formatUsdc(data.raised)} <small>/ {formatUsdc(data.goal)} mUSDC</small></h1>
           <div className="progress large"><span style={{ width: `${progress}%` }} /></div>
@@ -312,6 +312,7 @@ export default function CampaignPage() {
         </aside>
       </div>
 
+      {Number(process.env.NEXT_PUBLIC_CHAIN_ID || 31337) === 11155111 && <p className="notice">The 3-day voting window runs in real time on Sepolia.</p>}
       <DevPanel fundingDeadline={data.fundingDeadline} onChanged={load} />
     </>
   );

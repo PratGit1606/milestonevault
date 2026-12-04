@@ -136,7 +136,7 @@ export default function Home() {
             {milestones.map((row, index) => (
               <div className="milestone-row" key={index}>
                 <strong>Milestone {index + 1}</strong>
-                <label>Share %<input required type="number" min="0.01" max="100" step="0.01" value={row.share} onChange={(event) => updateMilestone(index, "share", event.target.value)} /></label>
+                <label>Share %<input required type="number" min="0" max="100" step="0.01" value={row.share} onChange={(event) => updateMilestone(index, "share", event.target.value)} /></label>
                 <label>Due date<input required type="datetime-local" value={row.dueDate} onChange={(event) => updateMilestone(index, "dueDate", event.target.value)} /></label>
                 {milestones.length > 1 && <button type="button" className="text-button" onClick={() => setMilestones((rows) => rows.filter((_, rowIndex) => rowIndex !== index))}>Remove</button>}
               </div>

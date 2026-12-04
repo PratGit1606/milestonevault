@@ -7,13 +7,17 @@
 - Import one creator account and at least one backer account from the local node output.
 - Keep the terminal, MetaMask, and browser visible and readable.
 
+## Sepolia demo
+
+For a public testnet walkthrough, select Sepolia in MetaMask (chain ID `11155111`), get Sepolia ETH from a faucet, open the app with the Sepolia values from `frontend/.env.example`, then connect the wallet. Click **Get test mUSDC**, create a campaign, approve and contribute, and vote after a milestone is submitted. The 3-day voting window runs in real time on Sepolia. Use the local demo below to show a complete run without waiting.
+
 ## Terminal order
 
 Terminal 1:
 
 ```bash
 cd milestonevault
-npm install
+npm ci
 npx hardhat compile
 npm run abi
 npm run node

@@ -5,6 +5,7 @@ import UsdcAbi from "../abi/MockUSDC.json";
 
 export const FACTORY_ADDRESS = process.env.NEXT_PUBLIC_FACTORY_ADDRESS || "";
 export const USDC_ADDRESS = process.env.NEXT_PUBLIC_USDC_ADDRESS || "";
+export const EXPECTED_CHAIN_ID = Number(process.env.NEXT_PUBLIC_CHAIN_ID || 31337);
 export const STATUS = ["Funding", "Active", "Cancelled", "Completed"];
 export const MILESTONE_STATUS = ["Pending", "Voting", "Approved", "Rejected"];
 

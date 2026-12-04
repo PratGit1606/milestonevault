@@ -5,7 +5,16 @@ Decentralized crowdfunding with milestone-based escrow, built on Ethereum (Sepol
 Project Group 7, Arizona State University, Blockchain course, Fall 2026.
 Team: Harshith Dharbi, Kamalesh Reddi Arugunta, Pratham Hegde, Sachin Kothandaraman, Sivasankar Annapureddy.
 
-> **Status: demo-ready MVP.** The contracts, fixture-based test suite, local end-to-end demo, and MetaMask frontend are runnable. Sepolia remains optional.
+> **Status: demo-ready MVP, deployed to Sepolia.** The contracts, tests, local end-to-end demo, and MetaMask frontend are runnable.
+
+## Deployed contracts
+
+| Contract | Address | Explorer | Chain ID | Source commit | Deployment date |
+| --- | --- | --- | --- | --- | --- |
+| MockUSDC | `0xFdA89a9aB6541953bc36c973860df083C59EAD0f` | [Etherscan](https://sepolia.etherscan.io/address/0xFdA89a9aB6541953bc36c973860df083C59EAD0f) | 11155111 | `b84c5b8` | 2026-12-03 |
+| CampaignFactory | `0x6D31d4233118C9C904BE6fa2B0898a69F7733B73` | [Etherscan](https://sepolia.etherscan.io/address/0x6D31d4233118C9C904BE6fa2B0898a69F7733B73) | 11155111 | `b84c5b8` | 2026-12-03 |
+
+Full deployment metadata is in [`deployments/sepolia.json`](deployments/sepolia.json).
 
 ## Description
 
@@ -33,7 +42,7 @@ milestonevault/
     interfaces/
       ICampaign.sol          Campaign interface: types, events, function signatures
       ICampaignFactory.sol   Factory interface
-    Campaign.sol             Escrow for one project (draft logic)
+    Campaign.sol             Escrow for one project
     CampaignFactory.sol      Deploys one Campaign per project, keeps a registry
     mocks/
       MockUSDC.sol           Test stablecoin with a faucet (6 decimals)
@@ -91,7 +100,7 @@ Full signatures, types, events, and custom errors are in `contracts/interfaces/`
 | `Campaign.cancelIfOverdue()` | Anyone | Active, due date passed, no vote open |
 | `Campaign.claimRefund()` | Backer | Cancelled, once |
 
-Read-only views include `status`, `totalRaised`, `totalReleased`, `currentMilestone`, `getMilestone`, `contributionOf`, `hasVoted`, `votingEnds`, `yesWeight`, and `noWeight`. Events (`Contributed`, `Voted`, `MilestoneApproved`, `Refunded`, and others) feed the planned dashboard.
+Read-only views include `status`, `totalRaised`, `totalReleased`, `currentMilestone`, `getMilestone`, `contributionOf`, `hasVoted`, `votingEnds`, `yesWeight`, and `noWeight`. The frontend shows campaign state and event activity.
 
 ## Dependencies
 
@@ -107,9 +116,9 @@ Read-only views include `status`, `totalRaised`, `totalReleased`, `currentMilest
 ## Setup
 
 ```bash
-git clone <this repository>
+git clone https://github.com/PratGit1606/milestonevault.git
 cd milestonevault
-npm install
+npm ci
 cp .env.example .env     # then fill in the values
 npx hardhat compile
 ```
@@ -117,19 +126,26 @@ npx hardhat compile
 ## Test
 
 ```bash
-npm install
 npx hardhat test
 npx hardhat coverage
 ```
 
-The suite covers factory validation and registries, funding outcomes, weighted voting, quorum and majority rules, tranche rounding, resubmission and cancellation, partial-release refunds, and a malicious token callback.
+The suite covers factory validation and registries, funding outcomes, weighted voting, quorum and majority rules, tranche rounding, resubmission and cancellation, partial-release refunds, and a malicious token callback. The final run had **42 passing tests**. Line and branch coverage:
+
+| Contract | Line coverage | Branch coverage |
+| --- | ---: | ---: |
+| Campaign.sol | 100% | 96.59% |
+| CampaignFactory.sol | 100% | 100% |
+| MockUSDC.sol | 100% | 100% |
+| ReentrantToken.sol (test mock) | 100% | 50% |
+| ICampaign.sol | 100% | 100% |
+| ICampaignFactory.sol | 100% | 100% |
 
 ## Demo
 
 Run the complete flow on Hardhat's in-process network:
 
 ```bash
-npm install
 npm run demo
 ```
 
@@ -180,14 +196,16 @@ npx hardhat run scripts/deploy.js --network sepolia
 
 The script prints the MockUSDC and CampaignFactory addresses and writes them to `frontend/.env.local`.
 
-## Using the app
+## Using the app on Sepolia
 
-1. Connect MetaMask on local Hardhat or optional Sepolia.
-2. Call the MockUSDC faucet to get test tokens.
-3. Create a campaign, or contribute to an existing one.
-4. Approve the campaign to spend your mUSDC, then contribute.
-5. When a milestone is submitted, open the campaign page and vote.
-6. Use the campaign page to follow funding, votes, payouts, and refunds from contract events.
+1. Add or select Sepolia in MetaMask (chain ID `11155111`).
+2. Get Sepolia ETH from a faucet to pay transaction fees.
+3. Open the app, connect MetaMask, and click **Get test mUSDC**.
+4. Create a campaign, or open an existing campaign.
+5. Approve the campaign to spend your mUSDC, then contribute.
+6. When a milestone is submitted, vote on the campaign page.
+
+The voting window is 3 days on Sepolia and runs in real time. Use the local demo with time skipping to see a full run quickly.
 
 ## Scope
 
@@ -199,10 +217,16 @@ Stretch goals if time allows: creator reputation scores, quadratic voting, and a
 
 - Backers cannot change their vote or withdraw during voting.
 - Campaign titles and descriptions are not stored on-chain, so the MVP lists campaigns by address.
-- Evidence upload is not bundled. The creator enters an existing IPFS CID.
+- Pinata/IPFS upload is optional. The creator can enter an existing IPFS CID.
 - Event history scans from block zero, which is suitable for the local demo but should be indexed for production.
-- Static analysis (Slither) has not been run.
+- Slither was run during review of PR #1 with no high or critical findings. It reported one medium finding on the intentionally malicious `ReentrantToken` test mock. The `shareSum` uninitialized-local warning was fixed.
+- Votes cannot be changed after casting.
+- A milestone share of 0% is allowed.
 - The contracts are a course project and have not been audited. Do not use them with real funds.
+
+## Team and contributions
+
+The Git history (`git shortlog -sn --all`) lists: PratGit1606 (4 commits), Harshith Dharbi (2), Pratham Hegde (2), Sachin Kothandaraman (1), and unknown (1). These are commit counts, not a measure of total work.
 
 ## References
 

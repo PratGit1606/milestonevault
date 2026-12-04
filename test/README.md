@@ -1,13 +1,10 @@
 # Tests
 
-Hardhat tests go here (Kamalesh owns this folder). Planned coverage:
+Run the Hardhat test suite from the repository root:
 
-- Campaign creation and milestone share validation
-- Contributions, funding deadline, goal met and goal missed
-- Contribution-weighted voting, quorum, and majority rule
-- Tranche release and the last-tranche rounding case
-- Resubmission after a rejection and cancellation after a second rejection
-- Overdue milestone cancellation
-- Pro-rata refunds, double-claim protection, reentrancy attempts
+```bash
+npx hardhat test
+npx hardhat coverage
+```
 
-Run with `npx hardhat test`. Target: at least 90% line coverage.
+The current suite has 42 passing tests covering factory validation and registries, funding outcomes, weighted voting, quorum and majority rules, tranche rounding, resubmission and cancellation, partial-release refunds, edge cases, and a malicious token callback. The root README records the latest line and branch coverage results.
